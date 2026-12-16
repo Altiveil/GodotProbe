@@ -1,0 +1,56 @@
+:root { color-scheme: dark; font-family: "Segoe UI","Yu Gothic UI",sans-serif; color: #e3eaf4; background: #111720; font-size: 14px; }
+* { box-sizing: border-box; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; }
+button,input { font: inherit; border: 1px solid #354253; border-radius: 6px; color: inherit; }
+button { background: #243142; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
+button:hover { background: #34465d; }
+button:disabled { opacity: .4; cursor: default; }
+button:focus-visible,input:focus-visible { outline: 2px solid #76d5c4; outline-offset: 2px; }
+input { background: #10161f; padding: 9px 11px; min-width: 0; }
+header { padding: 22px 26px; background: #171f2a; border-bottom: 1px solid #2c3747; }
+header strong { font-size: 24px; letter-spacing: -.7px; }
+#connection { margin-left: 18px; color: #93a6bd; font-size: 12px; }
+.row { display: flex; gap: 8px; margin: 12px 0; }
+.row input { flex: 1; }
+header .row { margin-bottom: 0; }
+.primary { background: #307a70; border-color: #4c9f92; }
+main { display: grid; grid-template-columns: minmax(310px,35%) 1fr; flex: 1; min-height: 0; }
+aside { padding: 18px; border-right: 1px solid #2c3747; display: flex; flex-direction: column; min-height: 0; }
+.heading { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; }
+h1 { font-size: 17px; margin: 0; }
+h2 { font-size: 20px; margin: 0; overflow-wrap: anywhere; }
+h3 { font-size: 15px; }
+#count,.hint { color: #94a5ba; font-size: 12px; line-height: 1.7; }
+#tree { flex: 1; overflow: auto; }
+.node { display: flex; gap: 4px; align-items: center; min-height: 35px; border-radius: 4px; padding-right: 4px; }
+.node:hover { background: #1d2938; }
+.node.selected { background: #263d50; }
+.node .fold { border: 0; padding: 2px; background: none; width: 18px; font-size: 11px; }
+.node .nodeName { flex: 1; min-width: 0; border: 0; background: none; text-align: left; overflow: hidden; text-overflow: ellipsis; padding: 6px 2px; }
+.toggle { font-size: 10px; padding: 3px 5px; width: 39px; background: #253c38; color: #84debd; border-color: #325349; }
+.toggle.off { background: #332d36; color: #b9a6b7; border-color: #514453; }
+section { padding: 20px 24px; display: flex; flex-direction: column; min-height: 0; overflow: auto; }
+nav { display: flex; gap: 7px; margin-bottom: 18px; }
+nav button { background: none; border-color: transparent; }
+nav button.active { border-color: #435971; background: #243244; }
+#undo { margin-left: auto; }
+#propertyPanel { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+#propertyPanel[hidden],#methodPanel[hidden] { display: none; }
+.tablehead,.property { display: grid; grid-template-columns: 44% 56%; align-items: center; padding: 9px 12px; }
+.tablehead { color: #8c9eb5; background: #1b2634; font-size: 12px; }
+#properties { overflow: auto; flex: 1; min-height: 100px; }
+.property { border-bottom: 1px solid #222e3d; cursor: pointer; }
+.property:hover { background: #1b2939; }
+.property.selected { background: #273f50; }
+.property span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.property small { display: block; color: #7c92ad; font-size: 10px; margin-top: 3px; }
+#editForm { padding-top: 14px; border-top: 1px solid #304052; }
+label { color: #a5b7cc; font-size: 12px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; background: #0e141c; padding: 16px; min-height: 100px; max-height: 220px; overflow: auto; }
+.danger { color: #ffb1b7; border-color: #71424d; background: #3a2730; }
+.watchbar { display: flex; justify-content: space-between; align-items: center; gap: 10px; border-top: 1px solid #304052; margin-top: 20px; padding-top: 13px; }
+output { overflow-wrap: anywhere; max-height: 60px; overflow: auto; }
+footer { border-top: 1px solid #2c3747; padding: 10px 24px; color: #a3b5cc; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+dialog { background: #1b2634; border: 1px solid #526479; border-radius: 10px; max-width: 450px; }
+dialog::backdrop { background: #0009; }
+dialog form { display: flex; justify-content: flex-end; gap: 10px; }

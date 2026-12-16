@@ -1,0 +1,62 @@
+{
+  "python_version": "3.14.11",
+  "python_sha256": "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964",
+  "python_stdlib": "python314.zip",
+  "python_path_file": "python314._pth",
+  "python_files": [
+    "LICENSE.txt",
+    "_ctypes.pyd",
+    "_decimal.pyd",
+    "_socket.pyd",
+    "_sqlite3.pyd",
+    "libffi-8.dll",
+    "python.exe",
+    "python314.dll",
+    "python314.zip",
+    "select.pyd",
+    "sqlite3.dll",
+    "unicodedata.pyd"
+  ],
+  "runtime_sources": [
+    "desktop_worker.py",
+    "game_pane.py",
+    "pack_loader.py",
+    "patches.py",
+    "practical.py",
+    "protocol.py",
+    "protocol3.py",
+    "runtime.gd",
+    "runtime3.gd",
+    "runtime_session.py",
+    "script_console.py",
+    "windows_profile.py"
+  ],
+  "go_sources": [
+    "go.mod",
+    "go.sum",
+    "internal/probeicon/icon.go",
+    "main.go",
+    "patch_export.go",
+    "python_runtime.go",
+    "runtime_bundle.go",
+    "runtime_bundle_standalone.go",
+    "timeline_export.go",
+    "tools/resources/main.go",
+    "version.txt",
+    "watch_csv.go"
+  ],
+  "frontend_sources": [
+    "app.js",
+    "bookmarks.js",
+    "file-drop.js",
+    "game-pane.js",
+    "index.html",
+    "locale.js",
+    "patches.js",
+    "practical.js",
+    "signals.js",
+    "style.css",
+    "theme.css",
+    "timeline.js"
+  ]
+}

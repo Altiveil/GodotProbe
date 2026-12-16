@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'">
+  <title>Altiveil · GodotProbe</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body data-file-drop-target>
+  <header>
+    <div class="identity">
+      <div><div class="brand">ALTIVEIL</div><strong>GodotProbe</strong><div class="subtitle">Runtime Inspector</div></div>
+      <div class="header-actions">
+        <button id="languageSwitch" class="language-switch" type="button">English</button>
+        <span id="connection" data-en="No game connected">ゲーム未接続</span>
+        <button id="appInfoButton" class="app-info-button" type="button" aria-haspopup="dialog" aria-controls="appInfo"
+          aria-label="GodotProbeについて" data-en-aria-label="About GodotProbe"
+          title="GodotProbeについて" data-en-title="About GodotProbe">ⓘ</button>
+      </div>
+    </div>
+    <div class="row"><input id="path" placeholder="ゲームのEXEをドロップして起動" data-en-placeholder="Drop a game EXE to launch" aria-label="実行ファイル" data-en-aria-label="Executable"><button id="browse" data-en="Browse">参照</button><button id="sessionFolder" type="button" data-en="Session storage">保存先</button><select id="launchMode" aria-label="ゲーム表示" data-en-aria-label="Game display" title="次回起動時の表示" data-en-title="Display mode for the next launch"><option value="external" data-en="Separate window">別ウィンドウ</option><option value="embedded" data-en="Embedded">GUI内</option></select><button id="launch" class="primary" data-en="Launch">起動</button></div>
+    <div class="row save-options"><label><input id="persistSave" type="checkbox"> <span data-en="Keep saves">セーブ保持</span></label><label title="同一ドライブの元PCKを読み取り保護して使用 · 起動設定は別フォルダー" data-en-title="Use the original PCK on the same drive and keep launch settings in a separate folder"><input id="linkedPack" type="checkbox"> <span data-en="Use original PCK">元PCK起動</span></label><button id="saveImportFolder" type="button" data-en="Import saves">セーブ取り込み</button><button id="gameInputMode" type="button" aria-keyshortcuts="F9" aria-pressed="false" title="F9でゲームとInspectorの入力を切替 · Ctrl+Alt+F9で緊急解放" data-en-title="F9 switches between game and Inspector input · Ctrl+Alt+F9 releases the cursor" hidden data-en="F9 Inspector input">F9 Inspector操作</button></div>
+  </header>
+  <main id="workspace">
+    <aside>
+      <div class="heading"><h1>Scene tree</h1><span id="count">0 nodes</span></div>
+      <div class="row"><input id="search" placeholder="ノード・クラスを検索" data-en-placeholder="Find nodes or classes" aria-label="ノード検索" data-en-aria-label="Search nodes"><button id="pick" data-en="Pick from game view">画面から選択</button></div>
+      <div id="pickResults" hidden></div>
+      <div class="row tree-tools"><button id="pause" data-en="Pause">一時停止</button><input id="speed" type="number" min="0.01" max="10" step="0.1" value="1" aria-label="ゲーム速度" data-en-aria-label="Game speed" title="ゲーム速度 · 倍率" data-en-title="Game speed multiplier"><button id="setSpeed" data-en="Set speed">速度適用</button><span class="tool-divider"></span><button id="autoRefresh" data-en="Auto-refresh ON">自動更新 ON</button><select id="refreshInterval" aria-label="更新間隔" data-en-aria-label="Refresh interval" title="自動更新の間隔" data-en-title="Auto-refresh interval"><option value="500">0.5s</option><option value="1000">1s</option><option value="2000">2s</option></select></div>
+      <details id="bookmarks" hidden>
+        <summary><span data-en="Pins">ピン留め</span> <span id="bookmarkCount"></span></summary>
+        <div id="bookmarkRows"></div>
+      </details>
+      <div id="tree" role="tree"></div>
+    </aside>
+    <div id="gamePane" aria-label="ゲーム画面" data-en-aria-label="Game view" hidden><div id="gameViewport" aria-hidden="true"></div><button id="resumeGameInput" type="button" hidden data-en="Return to game view">ゲーム画面に戻る</button></div>
+    <section id="inspector">
+      <div class="heading"><h2 id="title" data-en="Select a node">ノードを選択</h2><div class="inspector-actions"><button id="locateNode" type="button" data-en="Show in tree">ツリーで表示</button><button id="bookmarkNode" type="button" data-en="Pin node">ノードをピン留め</button><button id="resourcePreview" type="button" hidden data-en="Media">メディア</button><button id="resourceStop" type="button" hidden data-en="Stop preview">試聴停止</button><button id="back" data-en="Back to previous object">参照元へ戻る</button></div></div>
+      <nav><button id="propertiesTab" class="active" data-en="Properties">プロパティ</button><button id="methodsTab" data-en="Actions">操作</button><button id="signalsTab" data-en="Signals">シグナル</button><button id="consoleTab" data-en="Console">コンソール</button><button id="objectsTab" data-en="Objects">オブジェクト</button><button id="valuesTab" data-en="Value search">値検索</button><button id="diagnosticsTab" data-en="Diagnostics">診断</button><button id="timelineTab" data-en="Timeline">タイムライン</button><button id="patchTab" data-en="State patches">状態パッチ</button><button id="highlight" data-en="Highlight">ハイライト</button><button id="undo" data-en="Undo edit">編集を戻す</button><button id="undoDrop" data-en="Discard undo entry">Undo履歴を破棄</button></nav>
+      <div id="propertyPanel">
+        <div id="resourceImage" hidden></div>
+        <div class="row"><input id="propertySearch" placeholder="プロパティ名・型を検索" data-en-placeholder="Find properties by name or type" aria-label="プロパティ検索" data-en-aria-label="Search properties"><button id="refreshProperties" data-en="Refresh">再取得</button><button id="bookmarkProperty" type="button" data-en="Pin property">プロパティをピン留め</button></div>
+        <div class="row" id="transformTools" hidden><select id="transformField" aria-label="Transform項目" data-en-aria-label="Transform field"></select><button id="transformOpen" title="Transformを編集" data-en-title="Edit transform" aria-label="Transformを編集" data-en-aria-label="Edit transform">↳</button></div>
+        <div class="tablehead"><span data-en="Property">プロパティ</span><span data-en="Value">値</span></div>
+        <div id="properties"></div>
+        <form id="editForm"><label id="propertyLabel" for="value" data-en="New value">新しい値</label><div class="row"><input id="value"><button id="apply" class="primary" data-en="Apply">適用</button><button type="button" id="reference" data-en="Open reference">参照を開く</button><button type="button" id="watch" data-en="Watch">監視</button><button type="button" id="collectionOpen" data-en="Array or dictionary">配列・辞書</button></div></form>
+        <div class="row"><button id="copyProperty" title="選択値をコピー" data-en-title="Copy selected value" aria-label="選択値をコピー" data-en-aria-label="Copy selected value">⧉</button><button id="pasteProperty" title="同じ型の値を貼り付け" data-en-title="Paste a value of the same type" aria-label="同じ型の値を貼り付け" data-en-aria-label="Paste a value of the same type">⇥</button><button id="clearClipboard" title="コピーを解除" data-en-title="Clear copied value" aria-label="コピーを解除" data-en-aria-label="Clear copied value">×</button><button id="patchPick" type="button" data-en="Add to patch">パッチに追加</button><output id="clipboardLabel"></output></div>
+        <div id="collectionPanel" hidden><div class="row"><button id="collectionBack" data-en="Up">上へ</button><output id="collectionPath"></output><button id="collectionRefresh" data-en="Refresh">再取得</button><button id="collectionUndo" data-en="Undo">戻す</button><button id="collectionNext" data-en="Next page">次ページ</button><button id="collectionClose" data-en="Close">閉じる</button></div><div id="collectionEntries"></div></div>
+      </div>
+      <div id="methodPanel" hidden>
+        <div class="row"><button id="loadMethods" data-en="List methods">メソッド取得</button><input id="method" list="methodNames" placeholder="メソッド名" data-en-placeholder="Method name"><datalist id="methodNames"></datalist></div>
+        <label for="arguments" data-en="Arguments (JSON array)">引数（JSON配列）</label>
+        <div class="row"><input id="arguments" value="[]"><button id="call" class="primary" data-en="Call">呼び出し</button></div>
+        <pre id="result" data-en="Return value">戻り値</pre>
+        <h3 data-en="Create a child node">子ノード作成</h3>
+        <div class="row"><input id="class" value="Node" aria-label="クラス" data-en-aria-label="Class"><input id="name" value="ExplorerNode" aria-label="名前" data-en-aria-label="Name"><button id="create" data-en="Create">作成</button></div>
+        <h3 data-en="Reparent selected node">親ノード変更</h3>
+        <div class="row"><input id="parentPath" placeholder="/root/Main" aria-label="新しい親ノードの絶対パス" data-en-aria-label="Absolute path to the new parent"><button id="reparent" data-en="Reparent">移動</button></div>
+        <button id="delete" class="danger" data-en="Delete selected node">選択ノードを削除</button>
+      </div>
+      <div id="signalsPanel" hidden>
+        <div class="row" id="signalTools">
+          <select id="signalDirection" aria-label="シグナルの方向" data-en-aria-label="Signal direction"><option value="both" data-en="All connections">全接続</option><option value="outgoing" data-en="Outgoing">送信先</option><option value="incoming" data-en="Incoming">受信元</option><option value="definitions" data-en="Signal definitions">シグナル定義</option></select>
+          <input id="signalSearch" type="search" placeholder="シグナル・メソッド・ノード" data-en-placeholder="Signal, method, or node" aria-label="シグナル接続を検索" data-en-aria-label="Search signal connections">
+          <button id="signalRefresh" data-en="Refresh">再取得</button>
+        </div>
+        <output id="signalStatus" aria-live="polite" data-en="Select an object">オブジェクトを選択</output>
+        <div id="signalRows" aria-label="シグナル一覧" data-en-aria-label="Signals"></div>
+        <button id="signalMore" hidden data-en="Show more">さらに表示</button>
+      </div>
+      <div id="consolePanel" hidden>
+        <div class="heading compact"><select id="consoleMode" aria-label="実行モード" data-en-aria-label="Execution mode"><option value="exec">GDScript</option><option value="evaluate">Expression</option></select><span id="consoleState" data-en="Disconnected">未接続</span><select id="pauseKey" aria-label="ゲーム内停止キー" data-en-aria-label="In-game pause key" title="ゲーム内の停止・再開キー" data-en-title="Key to pause or resume the game"><option>F8</option><option>F6</option><option>F10</option><option value="OFF">OFF</option></select><details class="inline-help"><summary aria-label="コードの使い方" data-en-aria-label="Console help" title="コードの使い方" data-en-title="Console help">?</summary><p><span data-en="target = selected object">target = 選択対象</span><br><span data-en="root = root window">root = ルートWindow</span><br><span data-en="context = dictionary shared between runs">context = 実行間で共有する辞書</span><br><span data-en="Use return to return a result">return で結果を返す</span><br><span data-en="Ctrl+Enter runs the code">Ctrl+Enterで実行</span><br><span data-en="F8 pauses or resumes the game">F8でゲーム内から停止・再開</span><br><span data-en="Undo does not revert side effects">副作用はUndo対象外</span><br><span data-en="Runs synchronously · Keep loops bounded">同期実行 · 無限ループは強制中断できません</span></p></details></div>
+        <textarea id="expression" rows="6" spellcheck="false" aria-label="実行コード" data-en-aria-label="Code to run" placeholder="var position = target.get(&quot;position&quot;)&#10;print(position)&#10;return position"></textarea>
+        <div class="row"><select id="snippets" aria-label="保存コード" data-en-aria-label="Saved scripts"><option value="" data-en="Saved scripts">保存コード</option></select><input id="snippetName" placeholder="コードの名前" data-en-placeholder="Script name" aria-label="保存名" data-en-aria-label="Save as"><button id="snippetSave" data-en="Save">保存</button><button id="snippetDelete" data-en="Delete">削除</button></div>
+        <div class="row"><button id="evaluate" class="primary" data-en="Run">実行</button><select id="expressionHistory" aria-label="以前のコードを呼び出す" data-en-aria-label="Recall an earlier command"><option value="" data-en="Recall from history">履歴から入力</option></select><button id="clearConsole" data-en="Clear history">履歴消去</button></div>
+        <pre id="expressionResult" data-en="Result">実行結果</pre><button id="inspectResult" data-en="Inspect returned object">結果のObjectを調査</button>
+        <div id="consoleHistory" aria-label="実行履歴" data-en-aria-label="Console history"></div>
+        <h3><span data-en="Game log">ゲームログ</span> <button id="refreshLogs" data-en="Refresh">再取得</button></h3>
+        <pre id="logs" title="標準出力・標準エラーの直近30行" data-en-title="Last 30 lines of standard output and standard error" data-en="No log output">ログなし</pre>
+      </div>
+      <div id="objectsPanel" hidden>
+        <h3>Object ID</h3>
+        <div class="row"><input id="objectId" placeholder="インスタンスID" data-en-placeholder="Instance ID" aria-label="Object ID"><button id="inspectId" data-en="Open">開く</button></div>
+        <h3>Singletons</h3>
+        <button id="loadSingletons" data-en="Load list">一覧取得</button><div id="singletons"></div>
+      </div>
+      <div id="valuesPanel" hidden>
+        <div class="row"><input id="valueQuery" placeholder="例 100 / Player / hp" data-en-placeholder="For example 100 / Player / hp" aria-label="検索する値またはプロパティ名" data-en-aria-label="Value or property name to find"><select id="valueMode" aria-label="値の検索方法" data-en-aria-label="Value search mode"><option value="contains" data-en="Contains">値に含む</option><option value="exact" data-en="Exact value">値と一致</option><option value="name" data-en="Property name">プロパティ名</option></select><button id="findValues" data-en="Search">検索</button><button id="cancelValues" data-en="Stop search">検索停止</button></div>
+        <output id="valueProgress" data-en="Search the current scene">現在のシーン内を検索</output>
+        <div id="valueResults"></div>
+        <div id="valuePages" class="row" hidden><button id="valuePagePrev" data-en="Previous">前へ</button><output id="valuePageLabel"></output><button id="valuePageNext" data-en="Next">次へ</button></div>
+      </div>
+      <div id="diagnosticsPanel" hidden>
+        <div class="row"><button id="runtimeMetrics" data-en="Measure">計測</button><output id="runtimeMetricsStatus" aria-live="polite"></output></div>
+        <h3 data-en="Conditional pause">条件停止</h3>
+        <form id="stopForm" class="row">
+          <select id="stopKind" aria-label="停止条件" data-en-aria-label="Pause condition"><option value="expression" data-en="Condition expression">条件式</option><option value="missing" data-en="Target disappearance">対象の消滅</option></select>
+          <select id="stopScope" aria-label="記録範囲" data-en-aria-label="Capture scope"><option value="target" data-en="Selected target">対象のみ</option><option value="scene" data-en="Whole scene">シーン全体</option></select>
+          <input id="stopExpression" placeholder="target.visible == false" aria-label="boolを返す条件式" data-en-aria-label="Condition that returns a Boolean" title="条件式は毎フレーム評価 · 値を読む式を使用" data-en-title="Evaluated each frame · Use an expression that reads values" spellcheck="false">
+          <input id="stopHold" type="number" min="0" max="600000" step="1" placeholder="継続 ms" data-en-placeholder="Hold (ms)" aria-label="条件成立の継続時間 ミリ秒" data-en-aria-label="Minimum time the condition must hold in milliseconds" title="条件が連続して真と観測された時間 · 空欄は即時" data-en-title="Time observed continuously true · Leave blank to pause immediately">
+          <button id="stopAdd" data-en="Add condition">条件を追加</button>
+        </form>
+        <div id="stopRules"></div>
+        <h3 data-en="State comparison">状態差分</h3>
+        <div class="row" id="captureActions"><button id="captureA" title="状態 A を取得" data-en-title="Capture state A">A</button><button id="captureB" title="状態 B を取得" data-en-title="Capture state B">B</button><button id="captureDiff">A → B</button><select id="stopHistory" aria-label="停止履歴" data-en-aria-label="Pause history" hidden></select><button id="stopDiff" hidden data-en="Pause diff">停止差分</button></div>
+        <output id="stopEvent" aria-live="polite"></output>
+        <input id="captureSearch" type="search" aria-label="差分を検索" data-en-aria-label="Search changes" placeholder="ノード名・プロパティ・値で絞り込み" data-en-placeholder="Filter by node, property, or value" hidden>
+        <select id="captureDirection" aria-label="差分の種類" data-en-aria-label="Change type" hidden><option value="" data-en="All changes">すべての差分</option><option value="increase" data-en="Increased values">数値が増えた</option><option value="decrease" data-en="Decreased values">数値が減った</option><option value="added" data-en="Added nodes">追加されたノード</option><option value="removed" data-en="Removed nodes">消えたノード</option></select>
+        <output id="captureStatus" aria-live="polite"></output>
+        <div id="captureChanges"></div>
+        <button id="captureMore" hidden data-en="Show more">さらに表示</button>
+      </div>
+      <div id="timelinePanel" hidden>
+        <div class="row" id="timelineControls">
+          <button id="timelineRecord" data-en="Start recording">記録開始</button>
+          <select id="timelineKind" aria-label="イベントの種類" data-en-aria-label="Event type"><option value="" data-en="All events">すべて</option><option value="lifecycle" data-en="Node lifecycle">ノード入退場</option><option value="watch" data-en="Watched values">監視値</option><option value="overwrite" data-en="Changes after edit">編集後の変化</option><option value="operation" data-en="Actions">操作</option><option value="stop" data-en="Pause and resume">停止・再開</option></select>
+          <input id="timelineSearch" type="search" aria-label="記録を検索" data-en-aria-label="Search timeline" placeholder="記録を検索" data-en-placeholder="Search timeline">
+          <button id="timelineExport" data-en="Save JSON">JSON保存</button>
+        </div>
+        <output id="timelineStatus" data-en="No events recorded">記録なし</output>
+        <div id="timelineEntries" aria-label="記録したイベント" data-en-aria-label="Recorded events"></div>
+        <button id="timelineMore" hidden data-en="Show more">さらに表示</button>
+        <div id="timelineDetail" hidden>
+          <div class="row"><strong id="timelineTitle"></strong><button id="timelineOpen" data-en="Open current node">現在のノードを開く</button></div>
+          <pre id="timelineValues"></pre>
+        </div>
+      </div>
+      <div id="patchPanel" hidden>
+        <div class="row patch-tools">
+          <select id="patchLibrary" aria-label="保存済みパッチ" data-en-aria-label="Saved patches"><option value="" data-en="Saved patches">保存済みパッチ</option></select>
+          <input id="patchName" placeholder="パッチ名" data-en-placeholder="Patch name" aria-label="パッチ名" data-en-aria-label="Patch name" maxlength="100">
+          <button id="patchSave" data-en="Save">保存</button><button id="patchRemove" data-en="Delete">削除</button>
+          <input id="patchFile" type="file" accept=".json,application/json" hidden>
+          <button id="patchImport" data-en="Import">読み込み</button><button id="patchExport" data-en="Export">持ち出し</button>
+        </div>
+        <div class="row patch-tools">
+          <button id="patchPreview" data-en="Check before applying">適用前チェック</button><button id="patchApply" class="primary" data-en="Apply all">一括適用</button>
+          <button id="patchUndo" data-en="Undo batch">一括Undo</button><button id="patchClear" data-en="Clear draft">下書きを消去</button>
+        </div>
+        <output id="patchStatus" aria-live="polite"></output>
+        <div id="patchRows" aria-label="変更するプロパティ" data-en-aria-label="Properties to change"></div>
+      </div>
+      <div class="watchbar"><div id="watchValue" data-en="No watched properties">監視対象なし</div><div id="watchTools"><button id="sampleWatches" data-en="Sample now">今すぐ取得</button><button id="exportWatches" data-en="Save CSV">CSV保存</button><button id="stopWatch" data-en="Stop all watches">全監視停止</button></div></div>
+    </section>
+  </main>
+  <footer id="status" role="status" data-en="Select a game to launch">ゲームを選択して起動してください</footer>
+  <dialog id="confirm"><h3 data-en="Delete node">ノード削除</h3><p id="confirmText"></p><form method="dialog"><button value="cancel" data-en="Cancel">キャンセル</button><button value="delete" class="danger" data-en="Delete">削除</button></form></dialog>
+  <dialog id="appInfo" aria-labelledby="appInfoTitle">
+    <h3 id="appInfoTitle">Altiveil · GodotProbe</h3>
+    <p class="app-info-version"><span data-en="Version">バージョン</span><code id="appVersion"></code></p>
+    <a id="altiveilGitHub" data-en="Altiveil on GitHub">Altiveil公式GitHub</a>
+    <form method="dialog"><button type="submit" data-en="Close">閉じる</button></form>
+  </dialog>
+  <script src="locale.js"></script>
+  <script src="app.js"></script>
+  <script src="game-pane.js"></script>
+  <script src="practical.js"></script>
+  <script src="bookmarks.js"></script>
+  <script src="timeline.js"></script>
+  <script src="signals.js"></script>
+  <script src="patches.js"></script>
+  <script type="module" src="file-drop.js"></script>
+</body>
+</html>
