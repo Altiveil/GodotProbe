@@ -1,3 +1,5 @@
+Ver 0.0.2 Soon （2027
+
 <h1 align="center">Altiveil · GodotProbe</h1>
 
 <p align="center">
